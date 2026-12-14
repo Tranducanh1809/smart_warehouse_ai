@@ -13,6 +13,5 @@ python web/server.py                                       # giao diện web: m�
 Lỗi `No module named core` / `Start directory is not importable` / `Agent not found`:
 terminal đang đứng sai thư mục, chạy `cd smart_warehouse_ai` trước.
 
-`slide_report.pdf` là bản xuất từ Canva (sửa trên Canva rồi xuất lại PDF), không tạo bằng code.
 
 Không sửa `core/` và `web/` (đề cấm). File được chấm là `agent.py`, class `Agent`.
