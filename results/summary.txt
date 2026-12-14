@@ -1,0 +1,50 @@
+Smart Warehouse experiments
+Command equivalent: python evaluate.py --agent agent.py --seeds 10 --slip 0.2
+Seeds 0..9, maps warehouse_a/b/c. Model checked against core.environment.
+
+=== slip 0.2, 30 episodes ===
+baseline_bfs       success=100.0%  reward=  11.163  steps= 18.37  steps_ok=18.37
+  warehouse_a        success=100.0%  reward=  11.500  steps= 17.00  steps_ok=17.00
+  warehouse_b        success=100.0%  reward=  10.960  steps= 20.40  steps_ok=20.40
+  warehouse_c        success=100.0%  reward=  11.030  steps= 17.70  steps_ok=17.70
+
+value_iteration    success=100.0%  reward=  11.317  steps= 18.33  steps_ok=18.33
+  warehouse_a        success=100.0%  reward=  11.680  steps= 17.20  steps_ok=17.20
+  warehouse_b        success=100.0%  reward=  11.020  steps= 20.30  steps_ok=20.30
+  warehouse_c        success=100.0%  reward=  11.250  steps= 17.50  steps_ok=17.50
+
+=== slip sweep, 30 episodes each ===
+baseline_bfs slip=0.0 success=100.0%  reward=  12.550  steps= 14.00  steps_ok=14.00
+value_iteration slip=0.0 success=100.0%  reward=  12.550  steps= 14.00  steps_ok=14.00
+baseline_bfs slip=0.1 success=100.0%  reward=  11.883  steps= 16.00  steps_ok=16.00
+value_iteration slip=0.1 success=100.0%  reward=  12.003  steps= 16.13  steps_ok=16.13
+baseline_bfs slip=0.2 success=100.0%  reward=  11.163  steps= 18.37  steps_ok=18.37
+value_iteration slip=0.2 success=100.0%  reward=  11.317  steps= 18.33  steps_ok=18.33
+baseline_bfs slip=0.3 success=100.0%  reward=   9.470  steps= 23.13  steps_ok=23.13
+value_iteration slip=0.3 success=100.0%  reward=   9.723  steps= 23.10  steps_ok=23.10
+baseline_bfs slip=0.5 success=100.0%  reward=   4.663  steps= 37.70  steps_ok=37.70
+value_iteration slip=0.5 success=100.0%  reward=   4.923  steps= 39.77  steps_ok=39.77
+
+=== lowest-reward episodes ===
+value_iteration_slip_0_2: map=warehouse_b seed=0 success=True steps=21 reward=9.0
+baseline_slip_0_2: map=warehouse_b seed=0 success=True steps=21 reward=9.0
+value_iteration_slip_0_5: map=warehouse_c seed=0 success=True steps=71 reward=-5.65
+
+=== collisions (stay-in-place) ===
+slip_0_2 baseline_bfs: 57 hits / 551 steps (1.9 per episode)
+slip_0_2 value_iteration: 48 hits / 550 steps (1.6 per episode)
+slip_0_5 baseline_bfs: 331 hits / 1131 steps (11.03 per episode)
+slip_0_5 value_iteration: 303 hits / 1193 steps (10.1 per episode)
+
+=== failure probe slip=0.6 (30 episodes, value iteration) ===
+fail map=warehouse_b seed=0 steps=100 reward=-30.7
+
+=== random maps (20 maps x 5 seeds per config, generator seed 2026) ===
+8x8 walls=0.2 slip=0.2 max_steps=100 baseline_bfs     success=100.0% reward= 11.388 steps= 14.35 reset=0.00 ms
+8x8 walls=0.2 slip=0.2 max_steps=100 value_iteration  success=100.0% reward= 11.534 steps= 14.24 reset=19.38 ms
+8x8 walls=0.25 slip=0.3 max_steps=100 baseline_bfs     success=100.0% reward= 10.509 steps= 16.89 reset=0.00 ms
+8x8 walls=0.25 slip=0.3 max_steps=100 value_iteration  success=100.0% reward= 10.620 steps= 16.67 reset=18.81 ms
+12x12 walls=0.2 slip=0.2 max_steps=150 baseline_bfs     success=100.0% reward= 10.847 steps= 23.83 reset=0.00 ms
+12x12 walls=0.2 slip=0.2 max_steps=150 value_iteration  success=100.0% reward= 11.033 steps= 23.62 reset=62.90 ms
+20x20 walls=0.2 slip=0.2 max_steps=200 baseline_bfs     success=100.0% reward=  9.876 steps= 46.64 reset=0.00 ms
+20x20 walls=0.2 slip=0.2 max_steps=200 value_iteration  success=100.0% reward= 10.746 steps= 45.84 reset=242.01 ms
