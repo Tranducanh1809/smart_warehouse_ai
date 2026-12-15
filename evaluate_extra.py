@@ -12,7 +12,8 @@ import json
 import statistics
 from pathlib import Path
 
-from agent import Agent, BaselineAgent
+from agent import Agent
+from baseline_agent import BaselineAgent
 from core.environment import Config, Warehouse
 from extra_maps import HANDCRAFTED, all_maps, find, shortest_path
 

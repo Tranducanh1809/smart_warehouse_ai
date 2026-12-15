@@ -1,17 +1,33 @@
-"""Smart Warehouse agent: finite-horizon value iteration on the known MDP.
+"""SMART WAREHOUSE AI CHALLENGE — STUDENT SUBMISSION
 
-Baseline (lớp BaselineAgent, chỉ dùng khi thí nghiệm): BFS tìm đường ngắn nhất
-và lập kế hoạch lại sau mỗi bước. Phiên bản này bỏ qua xác suất trượt.
+Submit this file only. You may use ANY AI algorithm or combination of algorithms.
+Do not change the public class and method names below.
 
-Phiên bản nộp (lớp Agent): value iteration hữu hạn bước. Agent biết bản đồ,
-xác suất trượt và bảng thưởng từ observation, nên tính chính sách tối ưu theo
-kỳ vọng phần thưởng. Agent không đọc seed và không biết trước hướng trượt
-của bước sắp tới.
+Interface:
+    agent = Agent()
+    agent.reset(obs)          # called at the beginning of EVERY evaluation episode
+    action = agent.act(obs)   # called each turn; must return one of ACTIONS
 
-Mỗi episode tạo một Agent mới. Kế hoạch được tính trong reset(obs).
+Actions: 'UP', 'RIGHT', 'DOWN', 'LEFT'. Standard library is sufficient.
+Do not alter core/ or use unknown future random outcomes or evaluation seeds.
+
+Observation keys (documented by core/environment.py):
+  grid, position, carrying, pickup, goal, step, steps_remaining,
+  slip_probability, rewards, actions, map_name
+
+IMPORTANT: Evaluation creates a NEW Agent for each episode. If you need training,
+perform it inside your agent (e.g. in __init__/reset) using permitted information,
+without inspecting future random draws or altering evaluation environments.
 """
 
-from collections import deque
+# ---------------------------------------------------------------------------
+# Giải pháp của nhóm: finite-horizon value iteration trên MDP đã biết.
+# Agent đọc bản đồ, xác suất trượt và bảng thưởng từ observation, tính trước
+# chính sách tối ưu theo kỳ vọng phần thưởng cho từng bước còn lại (trong
+# reset), rồi act() tra chính sách theo trạng thái (hàng, cột, đang mang hàng).
+# Không đọc seed và không biết trước hướng trượt của bước sắp tới.
+# Baseline BFS dùng để so sánh nằm riêng trong baseline_agent.py (không nộp).
+# ---------------------------------------------------------------------------
 
 ACTIONS = ('UP', 'RIGHT', 'DOWN', 'LEFT')
 DELTAS = {'UP': (-1, 0), 'RIGHT': (0, 1), 'DOWN': (1, 0), 'LEFT': (0, -1)}
@@ -122,8 +138,8 @@ def finite_horizon_policies(grid, pickup, goal, slip, rewards, max_steps):
 
     # Tính trước mô hình chuyển trạng thái MỘT lần (không phụ thuộc horizon).
     # model[i] = [(action, [(prob, j, reward), ...]), ...]; j = -1 nếu kết thúc.
-    # Nhờ vậy vòng lặp horizon chỉ còn phép cộng/nhân, nhanh hơn khoảng 5-10 lần
-    # so với gọi predict_outcomes ở mỗi horizon. Thứ tự cộng giữ nguyên nên
+    # Nhờ vậy vòng lặp horizon chỉ còn phép cộng/nhân, nhanh hơn khoảng 12 lần
+    # (đo được ~123 ms -> ~10 ms) so với gọi predict_outcomes ở mỗi horizon. Thứ tự cộng giữ nguyên nên
     # chính sách thu được giống hệt bản cũ.
     model = []
     for i, state in enumerate(states):
@@ -168,36 +184,6 @@ def finite_horizon_policies(grid, pickup, goal, slip, rewards, max_steps):
     return policies
 
 
-def bfs_first_action(grid, start, target):
-    """Hành động đầu tiên trên một đường đi ngắn nhất. Bỏ qua xác suất trượt."""
-    if start == target:
-        return None
-    height, width = len(grid), len(grid[0])
-    queue = deque([start])
-    seen = {start}
-    previous = {start: (None, None)}
-    while queue:
-        row, col = queue.popleft()
-        for action in ACTIONS:
-            dr, dc = DELTAS[action]
-            nr, nc = row + dr, col + dc
-            if not (0 <= nr < height and 0 <= nc < width) or grid[nr][nc] == '#':
-                continue
-            nxt = (nr, nc)
-            if nxt in seen:
-                continue
-            seen.add(nxt)
-            previous[nxt] = ((row, col), action)
-            if nxt == target:
-                cursor = nxt
-                first = None
-                while cursor != start:
-                    cursor, first = previous[cursor]
-                return first
-            queue.append(nxt)
-    return None
-
-
 def _stay_or_step_away(grid, row, col):
     """Đứng yên bằng cách đâm tường nếu có thể. Dùng khi đang đứng trên P mà chưa nhận hàng.
 
@@ -235,7 +221,7 @@ def _greedy_fallback(grid, row, col, carrying, pickup, goal):
 
 
 class Agent:
-    """Chính sách value iteration. Đây là tác tử được chấm."""
+    """Agent value iteration hữu hạn bước (xem mô tả giải pháp ở đầu file)."""
 
     def __init__(self):
         self.policies = {}
@@ -270,28 +256,3 @@ class Agent:
         if action in ACTIONS:
             return action
         return _greedy_fallback(self.grid, row, col, state[2], self.pickup, self.goal)
-
-
-class BaselineAgent:
-    """BFS đóng (lập lại mỗi bước). Dùng để so sánh, không phải bản nộp."""
-
-    def __init__(self):
-        self.grid = None
-        self.pickup = None
-        self.goal = None
-
-    def reset(self, obs):
-        self.grid = [tuple(row) if not isinstance(row, str) else row for row in obs['grid']]
-        self.pickup = (int(obs['pickup'][0]), int(obs['pickup'][1]))
-        self.goal = (int(obs['goal'][0]), int(obs['goal'][1]))
-
-    def act(self, obs):
-        row, col = int(obs['position'][0]), int(obs['position'][1])
-        carrying = bool(obs['carrying'])
-        if (not carrying) and (row, col) == self.pickup:
-            return _stay_or_step_away(self.grid, row, col)
-        target = self.goal if carrying else self.pickup
-        action = bfs_first_action(self.grid, (row, col), target)
-        if action in ACTIONS:
-            return action
-        return _greedy_fallback(self.grid, row, col, carrying, self.pickup, self.goal)

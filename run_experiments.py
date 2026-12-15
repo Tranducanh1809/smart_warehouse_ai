@@ -12,7 +12,8 @@ import json
 import statistics
 from pathlib import Path
 
-from agent import ACTIONS, Agent, BaselineAgent, predict_outcomes
+from agent import ACTIONS, Agent, predict_outcomes
+from baseline_agent import BaselineAgent
 from core.environment import MAPS, Config, Warehouse
 from core.runner import evaluate, run_episode
 
