@@ -1,4 +1,6 @@
-"""So sánh BaselineAgent (BFS) và Agent (value iteration).
+"""Chạy thí nghiệm cho Agent (value iteration).
+
+Baseline: nhóm tự viết BaselineAgent trong baseline_agent.py rồi thêm vào AGENTS bên dưới.
 
 Chạy từ thư mục dự án:
 
@@ -13,7 +15,6 @@ import statistics
 from pathlib import Path
 
 from agent import ACTIONS, Agent, predict_outcomes
-from baseline_agent import BaselineAgent
 from core.environment import MAPS, Config, Warehouse
 from core.runner import evaluate, run_episode
 
@@ -22,7 +23,8 @@ RESULTS = ROOT / 'results'
 SLIP_MAIN = 0.2
 SEEDS = list(range(10))
 SLIP_SWEEP = (0.0, 0.1, 0.2, 0.3, 0.5)
-AGENTS = (('baseline_bfs', BaselineAgent), ('value_iteration', Agent))
+# TODO: thêm baseline của nhóm, ví dụ ('baseline_bfs', BaselineAgent), sau khi viết xong baseline_agent.py
+AGENTS = (('value_iteration', Agent),)
 
 
 def _check_model():
@@ -170,85 +172,6 @@ def _worst(agent_cls, slip, seeds):
     }
 
 
-def _random_grid(rng, height, width, density):
-    """Sinh bản đồ ngẫu nhiên có đường S→P→G. Dùng để kiểm tra agent không
-    phụ thuộc 3 bản đồ công khai (giảng viên chấm thêm bản đồ ẩn)."""
-    from collections import deque
-
-    def reachable(grid, a, b):
-        seen, queue = {a}, deque([a])
-        while queue:
-            r, c = queue.popleft()
-            if (r, c) == b:
-                return True
-            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                n = (r + dr, c + dc)
-                if 0 <= n[0] < height and 0 <= n[1] < width and grid[n[0]][n[1]] != '#' and n not in seen:
-                    seen.add(n)
-                    queue.append(n)
-        return False
-
-    while True:
-        cells = [['#' if rng.random() < density else '.' for _ in range(width)] for _ in range(height)]
-        s, p, g = rng.sample([(r, c) for r in range(height) for c in range(width)], 3)
-        for (r, c), ch in zip((s, p, g), 'SPG'):
-            cells[r][c] = ch
-        grid = [''.join(row) for row in cells]
-        if reachable(grid, s, p) and reachable(grid, p, g):
-            return grid
-
-
-RANDOM_CONFIGS = (
-    # (cao, rộng, mật độ tường, slip, max_steps)
-    (8, 8, 0.20, 0.2, 100),
-    (8, 8, 0.25, 0.3, 100),
-    (12, 12, 0.20, 0.2, 150),
-    (20, 20, 0.20, 0.2, 200),
-)
-
-
-def _random_maps(n_maps=20, seeds=range(5), gen_seed=2026):
-    """Mỗi cấu hình: n_maps bản đồ ngẫu nhiên × len(seeds) seed cho mỗi agent.
-    Đo luôn thời gian reset() của value iteration (chi phí tính toán)."""
-    import random
-    import time
-
-    rng = random.Random(gen_seed)
-    rows = []
-    for height, width, density, slip, max_steps in RANDOM_CONFIGS:
-        grids = [_random_grid(rng, height, width, density) for _ in range(n_maps)]
-        block = {
-            'size': f'{height}x{width}', 'wall_density': density,
-            'slip': slip, 'max_steps': max_steps,
-            'episodes': n_maps * len(seeds),
-        }
-        for label, cls in AGENTS:
-            succ, rewards, steps, reset_ms = 0, [], [], []
-            for grid in grids:
-                for seed in seeds:
-                    env = Warehouse('random', seed=seed, grid=grid,
-                                    config=Config(slip_probability=slip, max_steps=max_steps))
-                    obs = env.reset()
-                    agent = cls()
-                    t0 = time.perf_counter()
-                    agent.reset(obs)
-                    reset_ms.append((time.perf_counter() - t0) * 1000)
-                    info = {'success': False}
-                    while not env.done:
-                        obs, _r, _d, info = env.step(agent.act(obs))
-                    succ += info['success']
-                    rewards.append(env.total_reward)
-                    steps.append(env.steps)
-            block[label] = {
-                'success_rate': round(succ / block['episodes'], 4),
-                'mean_reward': round(statistics.mean(rewards), 3),
-                'mean_steps': round(statistics.mean(steps), 2),
-                'mean_reset_ms': round(statistics.mean(reset_ms), 2),
-            }
-        rows.append(block)
-    return rows
-
-
 def _line(label, block):
     succ = block['mean_steps_successful']
     succ_txt = 'n/a' if succ is None else f'{succ:.2f}'
@@ -274,7 +197,6 @@ def main():
             sweep.append({'agent': label, 'slip': slip, **_public(report)})
     cases = {
         'value_iteration_slip_0_2': _worst(Agent, SLIP_MAIN, SEEDS),
-        'baseline_slip_0_2': _worst(BaselineAgent, SLIP_MAIN, SEEDS),
         'value_iteration_slip_0_5': _worst(Agent, 0.5, SEEDS),
     }
     payload = {
@@ -299,7 +221,6 @@ def main():
             'slip_0_5': {label: _collisions(cls, 0.5, SEEDS) for label, cls in AGENTS},
         },
         'failure_probe': _failure_probe(0.6),
-        'random_maps': _random_maps(),
     }
     (RESULTS / 'summary.json').write_text(
         json.dumps(payload, indent=2, ensure_ascii=False), encoding='utf8'
@@ -347,17 +268,6 @@ def main():
             f"fail map={fail['map']} seed={fail['seed']} steps={fail['steps']} reward={fail['total_reward']}"
         )
     lines.append('')
-    lines.append('=== random maps (20 maps x 5 seeds per config, generator seed 2026) ===')
-    for block in payload['random_maps']:
-        head = (f"{block['size']} walls={block['wall_density']} slip={block['slip']} "
-                f"max_steps={block['max_steps']}")
-        for label, _cls in AGENTS:
-            st = block[label]
-            lines.append(
-                f"{head} {label:16} success={st['success_rate'] * 100:5.1f}% "
-                f"reward={st['mean_reward']:7.3f} steps={st['mean_steps']:6.2f} "
-                f"reset={st['mean_reset_ms']:.2f} ms"
-            )
     text = '\n'.join(lines) + '\n'
     (RESULTS / 'summary.txt').write_text(text, encoding='utf8')
     print(text)

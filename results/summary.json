@@ -1954,7 +1954,7 @@
         "success_rate": 1.0,
         "mean_reward": 11.534,
         "mean_steps": 14.24,
-        "mean_reset_ms": 19.38
+        "mean_reset_ms": 11.62
       }
     },
     {
@@ -1973,7 +1973,7 @@
         "success_rate": 1.0,
         "mean_reward": 10.62,
         "mean_steps": 16.67,
-        "mean_reset_ms": 18.81
+        "mean_reset_ms": 10.82
       }
     },
     {
@@ -1992,7 +1992,7 @@
         "success_rate": 1.0,
         "mean_reward": 11.033,
         "mean_steps": 23.62,
-        "mean_reset_ms": 62.9
+        "mean_reset_ms": 38.51
       }
     },
     {
@@ -2011,7 +2011,7 @@
         "success_rate": 1.0,
         "mean_reward": 10.746,
         "mean_steps": 45.84,
-        "mean_reset_ms": 242.01
+        "mean_reset_ms": 170.85
       }
     }
   ]

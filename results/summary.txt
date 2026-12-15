@@ -41,10 +41,10 @@ fail map=warehouse_b seed=0 steps=100 reward=-30.7
 
 === random maps (20 maps x 5 seeds per config, generator seed 2026) ===
 8x8 walls=0.2 slip=0.2 max_steps=100 baseline_bfs     success=100.0% reward= 11.388 steps= 14.35 reset=0.00 ms
-8x8 walls=0.2 slip=0.2 max_steps=100 value_iteration  success=100.0% reward= 11.534 steps= 14.24 reset=19.38 ms
+8x8 walls=0.2 slip=0.2 max_steps=100 value_iteration  success=100.0% reward= 11.534 steps= 14.24 reset=11.62 ms
 8x8 walls=0.25 slip=0.3 max_steps=100 baseline_bfs     success=100.0% reward= 10.509 steps= 16.89 reset=0.00 ms
-8x8 walls=0.25 slip=0.3 max_steps=100 value_iteration  success=100.0% reward= 10.620 steps= 16.67 reset=18.81 ms
+8x8 walls=0.25 slip=0.3 max_steps=100 value_iteration  success=100.0% reward= 10.620 steps= 16.67 reset=10.82 ms
 12x12 walls=0.2 slip=0.2 max_steps=150 baseline_bfs     success=100.0% reward= 10.847 steps= 23.83 reset=0.00 ms
-12x12 walls=0.2 slip=0.2 max_steps=150 value_iteration  success=100.0% reward= 11.033 steps= 23.62 reset=62.90 ms
+12x12 walls=0.2 slip=0.2 max_steps=150 value_iteration  success=100.0% reward= 11.033 steps= 23.62 reset=38.51 ms
 20x20 walls=0.2 slip=0.2 max_steps=200 baseline_bfs     success=100.0% reward=  9.876 steps= 46.64 reset=0.00 ms
-20x20 walls=0.2 slip=0.2 max_steps=200 value_iteration  success=100.0% reward= 10.746 steps= 45.84 reset=242.01 ms
+20x20 walls=0.2 slip=0.2 max_steps=200 value_iteration  success=100.0% reward= 10.746 steps= 45.84 reset=170.85 ms
