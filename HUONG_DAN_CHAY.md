@@ -5,7 +5,7 @@ Cần Python 3.9+. Mở terminal trong thư mục `smart_warehouse_ai` (thư m�
 ```
 python -m unittest discover -s tests -v                    # 7 test, phải ra OK
 python evaluate.py --agent agent.py --seeds 10 --slip 0.2  # chấm như thầy: success=100%, reward=11.317
-python run_experiments.py                                  # thí nghiệm value iteration, đổi slip -> results/
+python run_experiments.py                                  # so sánh BFS và value iteration, đổi slip -> results/
 python web/server.py                                       # giao diện web: mở http://127.0.0.1:8765 (Ctrl+C để tắt)
 ```
 

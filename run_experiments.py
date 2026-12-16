@@ -1,6 +1,6 @@
-"""Chạy thí nghiệm cho Agent (value iteration).
+"""Chạy thí nghiệm cho Agent (value iteration) và baseline BFS.
 
-Baseline: nhóm tự viết BaselineAgent trong baseline_agent.py rồi thêm vào AGENTS bên dưới.
+Baseline BFS được cài trong baseline_agent.py và đăng ký trong AGENTS bên dưới.
 
 Chạy từ thư mục dự án:
 
@@ -15,6 +15,7 @@ import statistics
 from pathlib import Path
 
 from agent import ACTIONS, Agent, predict_outcomes
+from baseline_agent import BaselineAgent
 from core.environment import MAPS, Config, Warehouse
 from core.runner import evaluate, run_episode
 
@@ -23,8 +24,7 @@ RESULTS = ROOT / 'results'
 SLIP_MAIN = 0.2
 SEEDS = list(range(10))
 SLIP_SWEEP = (0.0, 0.1, 0.2, 0.3, 0.5)
-# TODO: thêm baseline của nhóm, ví dụ ('baseline_bfs', BaselineAgent), sau khi viết xong baseline_agent.py
-AGENTS = (('value_iteration', Agent),)
+AGENTS = (('value_iteration', Agent), ('baseline_bfs', BaselineAgent))
 
 
 def _check_model():

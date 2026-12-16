@@ -264,11 +264,290 @@
           "total_reward": 11.35
         }
       ]
+    },
+    "baseline_bfs": {
+      "episodes": 30,
+      "maps": [
+        "warehouse_a",
+        "warehouse_b",
+        "warehouse_c"
+      ],
+      "slip_probability": 0.2,
+      "success_rate": 1.0,
+      "mean_reward": 11.163,
+      "mean_steps": 18.37,
+      "mean_steps_successful": 18.37,
+      "per_map": {
+        "warehouse_a": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 11.5,
+          "mean_steps": 17,
+          "mean_steps_successful": 17
+        },
+        "warehouse_b": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 10.96,
+          "mean_steps": 20.4,
+          "mean_steps_successful": 20.4
+        },
+        "warehouse_c": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 11.03,
+          "mean_steps": 17.7,
+          "mean_steps_successful": 17.7
+        }
+      },
+      "episodes_detail": [
+        {
+          "map": "warehouse_a",
+          "seed": 0,
+          "success": true,
+          "steps": 16,
+          "total_reward": 11.7
+        },
+        {
+          "map": "warehouse_a",
+          "seed": 1,
+          "success": true,
+          "steps": 16,
+          "total_reward": 11.7
+        },
+        {
+          "map": "warehouse_a",
+          "seed": 2,
+          "success": true,
+          "steps": 19,
+          "total_reward": 9.9
+        },
+        {
+          "map": "warehouse_a",
+          "seed": 3,
+          "success": true,
+          "steps": 19,
+          "total_reward": 10.9
+        },
+        {
+          "map": "warehouse_a",
+          "seed": 4,
+          "success": true,
+          "steps": 15,
+          "total_reward": 12.3
+        },
+        {
+          "map": "warehouse_a",
+          "seed": 5,
+          "success": true,
+          "steps": 22,
+          "total_reward": 11.1
+        },
+        {
+          "map": "warehouse_a",
+          "seed": 6,
+          "success": true,
+          "steps": 16,
+          "total_reward": 11.7
+        },
+        {
+          "map": "warehouse_a",
+          "seed": 7,
+          "success": true,
+          "steps": 13,
+          "total_reward": 12.5
+        },
+        {
+          "map": "warehouse_a",
+          "seed": 8,
+          "success": true,
+          "steps": 18,
+          "total_reward": 11.5
+        },
+        {
+          "map": "warehouse_a",
+          "seed": 9,
+          "success": true,
+          "steps": 16,
+          "total_reward": 11.7
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 0,
+          "success": true,
+          "steps": 21,
+          "total_reward": 9.0
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 1,
+          "success": true,
+          "steps": 20,
+          "total_reward": 10.6
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 2,
+          "success": true,
+          "steps": 21,
+          "total_reward": 11.0
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 3,
+          "success": true,
+          "steps": 23,
+          "total_reward": 11.8
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 4,
+          "success": true,
+          "steps": 23,
+          "total_reward": 9.8
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 5,
+          "success": true,
+          "steps": 23,
+          "total_reward": 10.8
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 6,
+          "success": true,
+          "steps": 18,
+          "total_reward": 11.8
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 7,
+          "success": true,
+          "steps": 16,
+          "total_reward": 12.0
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 8,
+          "success": true,
+          "steps": 21,
+          "total_reward": 11.0
+        },
+        {
+          "map": "warehouse_b",
+          "seed": 9,
+          "success": true,
+          "steps": 18,
+          "total_reward": 11.8
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 0,
+          "success": true,
+          "steps": 15,
+          "total_reward": 11.95
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 1,
+          "success": true,
+          "steps": 17,
+          "total_reward": 11.75
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 2,
+          "success": true,
+          "steps": 21,
+          "total_reward": 10.35
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 3,
+          "success": true,
+          "steps": 20,
+          "total_reward": 10.95
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 4,
+          "success": true,
+          "steps": 21,
+          "total_reward": 9.35
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 5,
+          "success": true,
+          "steps": 19,
+          "total_reward": 10.55
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 6,
+          "success": true,
+          "steps": 16,
+          "total_reward": 11.35
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 7,
+          "success": true,
+          "steps": 15,
+          "total_reward": 11.95
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 8,
+          "success": true,
+          "steps": 17,
+          "total_reward": 10.75
+        },
+        {
+          "map": "warehouse_c",
+          "seed": 9,
+          "success": true,
+          "steps": 16,
+          "total_reward": 11.35
+        }
+      ]
     }
   },
   "slip_sweep": [
     {
       "agent": "value_iteration",
+      "slip": 0.0,
+      "success_rate": 1.0,
+      "mean_reward": 12.55,
+      "mean_steps": 14,
+      "mean_steps_successful": 14,
+      "per_map": {
+        "warehouse_a": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 12.5,
+          "mean_steps": 13,
+          "mean_steps_successful": 13
+        },
+        "warehouse_b": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 12.6,
+          "mean_steps": 15,
+          "mean_steps_successful": 15
+        },
+        "warehouse_c": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 12.55,
+          "mean_steps": 14,
+          "mean_steps_successful": 14
+        }
+      }
+    },
+    {
+      "agent": "baseline_bfs",
       "slip": 0.0,
       "success_rate": 1.0,
       "mean_reward": 12.55,
@@ -330,6 +609,37 @@
       }
     },
     {
+      "agent": "baseline_bfs",
+      "slip": 0.1,
+      "success_rate": 1.0,
+      "mean_reward": 11.883,
+      "mean_steps": 16,
+      "mean_steps_successful": 16,
+      "per_map": {
+        "warehouse_a": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 12.0,
+          "mean_steps": 15,
+          "mean_steps_successful": 15
+        },
+        "warehouse_b": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 11.84,
+          "mean_steps": 17.1,
+          "mean_steps_successful": 17.1
+        },
+        "warehouse_c": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 11.81,
+          "mean_steps": 15.9,
+          "mean_steps_successful": 15.9
+        }
+      }
+    },
+    {
       "agent": "value_iteration",
       "slip": 0.2,
       "success_rate": 1.0,
@@ -357,6 +667,37 @@
           "mean_reward": 11.25,
           "mean_steps": 17.5,
           "mean_steps_successful": 17.5
+        }
+      }
+    },
+    {
+      "agent": "baseline_bfs",
+      "slip": 0.2,
+      "success_rate": 1.0,
+      "mean_reward": 11.163,
+      "mean_steps": 18.37,
+      "mean_steps_successful": 18.37,
+      "per_map": {
+        "warehouse_a": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 11.5,
+          "mean_steps": 17,
+          "mean_steps_successful": 17
+        },
+        "warehouse_b": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 10.96,
+          "mean_steps": 20.4,
+          "mean_steps_successful": 20.4
+        },
+        "warehouse_c": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 11.03,
+          "mean_steps": 17.7,
+          "mean_steps_successful": 17.7
         }
       }
     },
@@ -392,6 +733,37 @@
       }
     },
     {
+      "agent": "baseline_bfs",
+      "slip": 0.3,
+      "success_rate": 1.0,
+      "mean_reward": 9.47,
+      "mean_steps": 23.13,
+      "mean_steps_successful": 23.13,
+      "per_map": {
+        "warehouse_a": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 9.92,
+          "mean_steps": 21.8,
+          "mean_steps_successful": 21.8
+        },
+        "warehouse_b": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 9.2,
+          "mean_steps": 24.5,
+          "mean_steps_successful": 24.5
+        },
+        "warehouse_c": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 9.29,
+          "mean_steps": 23.1,
+          "mean_steps_successful": 23.1
+        }
+      }
+    },
+    {
       "agent": "value_iteration",
       "slip": 0.5,
       "success_rate": 1.0,
@@ -419,6 +791,37 @@
           "mean_reward": 3.63,
           "mean_steps": 42.2,
           "mean_steps_successful": 42.2
+        }
+      }
+    },
+    {
+      "agent": "baseline_bfs",
+      "slip": 0.5,
+      "success_rate": 1.0,
+      "mean_reward": 4.663,
+      "mean_steps": 37.7,
+      "mean_steps_successful": 37.7,
+      "per_map": {
+        "warehouse_a": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 6.06,
+          "mean_steps": 33.9,
+          "mean_steps_successful": 33.9
+        },
+        "warehouse_b": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 5.34,
+          "mean_steps": 36.6,
+          "mean_steps_successful": 36.6
+        },
+        "warehouse_c": {
+          "episodes": 10,
+          "success_rate": 1.0,
+          "mean_reward": 2.59,
+          "mean_steps": 42.6,
+          "mean_steps_successful": 42.6
         }
       }
     }
@@ -1295,6 +1698,11 @@
         "collisions": 48,
         "steps": 550,
         "collisions_per_episode": 1.6
+      },
+      "baseline_bfs": {
+        "collisions": 57,
+        "steps": 551,
+        "collisions_per_episode": 1.9
       }
     },
     "slip_0_5": {
@@ -1302,6 +1710,11 @@
         "collisions": 303,
         "steps": 1193,
         "collisions_per_episode": 10.1
+      },
+      "baseline_bfs": {
+        "collisions": 331,
+        "steps": 1131,
+        "collisions_per_episode": 11.03
       }
     }
   },
