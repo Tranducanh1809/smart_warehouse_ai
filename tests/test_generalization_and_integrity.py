@@ -4,6 +4,7 @@ from agent import (
     ACTIONS,
     DEFAULT_REWARDS,
     Agent,
+    _blocked,
     _greedy_fallback,
     _rewards_from,
     _stay_or_step_away,
@@ -48,11 +49,30 @@ class GeneralizationAndIntegrityTests(unittest.TestCase):
             ),
         ]
         for idx, grid in enumerate(unseen_grids):
-            for slip in (0.0, 0.2):
+            # Deterministic: must succeed in 1 episode
+            det_env = Warehouse(
+                map_name=f'hidden_map_{idx}',
+                seed=0,
+                config=Config(slip_probability=0.0, max_steps=100),
+                grid=grid,
+            )
+            det_agent = Agent()
+            obs = det_env.reset()
+            det_agent.reset(obs)
+            while not det_env.done:
+                action = det_agent.act(obs)
+                self.assertIn(action, ACTIONS)
+                obs, _reward, _done, info = det_env.step(action)
+            self.assertTrue(info['success'], f'Failed on unseen grid {idx} with slip=0.0')
+
+            # Stochastic (slip=0.2): evaluate over 10 seeds and check success threshold
+            successes = 0
+            seeds = range(10)
+            for seed in seeds:
                 env = Warehouse(
                     map_name=f'hidden_map_{idx}',
-                    seed=idx,
-                    config=Config(slip_probability=slip, max_steps=100),
+                    seed=seed,
+                    config=Config(slip_probability=0.2, max_steps=100),
                     grid=grid,
                 )
                 agent = Agent()
@@ -62,34 +82,63 @@ class GeneralizationAndIntegrityTests(unittest.TestCase):
                     action = agent.act(obs)
                     self.assertIn(action, ACTIONS)
                     obs, _reward, _done, info = env.step(action)
-                self.assertTrue(
-                    info['success'],
-                    f'Failed on unseen grid {idx} with slip={slip}',
-                )
+                if info['success']:
+                    successes += 1
+            success_rate = successes / len(seeds)
+            self.assertGreaterEqual(
+                success_rate,
+                0.90,
+                f'Low success rate on unseen grid {idx} at slip=0.2: {success_rate}',
+            )
 
-    def test_ignores_map_name_and_uses_only_documented_observation(self):
-        env_named = Warehouse('warehouse_a', seed=3, config=Config(slip_probability=0.2))
-        env_renamed = Warehouse('warehouse_a', seed=3, config=Config(slip_probability=0.2))
+    def test_uses_only_allowed_observation_keys(self):
+        allowed_keys = (
+            'grid',
+            'position',
+            'carrying',
+            'pickup',
+            'goal',
+            'step',
+            'steps_remaining',
+            'slip_probability',
+            'rewards',
+        )
 
-        agent_a = Agent()
-        agent_b = Agent()
+        def strip_obs(obs):
+            return {k: obs[k] for k in allowed_keys}
 
-        obs_a = env_named.reset()
-        obs_b = env_renamed.reset()
-        obs_b['map_name'] = 'completely_unknown_map_name'
+        env_full = Warehouse('warehouse_a', seed=3, config=Config(slip_probability=0.2))
+        env_stripped = Warehouse('warehouse_a', seed=3, config=Config(slip_probability=0.2))
 
-        agent_a.reset(obs_a)
-        agent_b.reset(obs_b)
+        agent_full = Agent()
+        agent_stripped = Agent()
 
-        while not env_named.done:
-            act_a = agent_a.act(obs_a)
-            act_b = agent_b.act(obs_b)
-            self.assertEqual(act_a, act_b)
-            obs_a, _, _, info_a = env_named.step(act_a)
-            obs_b, _, _, info_b = env_renamed.step(act_b)
-            obs_b['map_name'] = 'completely_unknown_map_name'
-        self.assertTrue(info_a['success'])
-        self.assertTrue(info_b['success'])
+        obs_full = env_full.reset()
+        obs_full['map_name'] = 'unknown_hidden_map'
+        obs_full['seed'] = 99999
+        obs_stripped = strip_obs(env_stripped.reset())
+
+        agent_full.reset(obs_full)
+        agent_stripped.reset(obs_stripped)
+
+        seq_full = []
+        seq_stripped = []
+        while not env_full.done:
+            act_full = agent_full.act(obs_full)
+            act_stripped = agent_stripped.act(obs_stripped)
+            seq_full.append(act_full)
+            seq_stripped.append(act_stripped)
+
+            obs_full, _, _, info_full = env_full.step(act_full)
+            obs_full['map_name'] = 'unknown_hidden_map'
+            obs_full['seed'] = 99999
+
+            obs_stripped_raw, _, _, info_stripped = env_stripped.step(act_stripped)
+            obs_stripped = strip_obs(obs_stripped_raw)
+
+        self.assertEqual(seq_full, seq_stripped)
+        self.assertTrue(info_full['success'])
+        self.assertTrue(info_stripped['success'])
 
     def test_rewards_fallback_when_missing_or_none(self):
         self.assertEqual(_rewards_from({}), DEFAULT_REWARDS)
@@ -116,12 +165,19 @@ class GeneralizationAndIntegrityTests(unittest.TestCase):
         # Corner cell (0, 0) has UP and LEFT blocked -> returns a blocked action to stay on P.
         corner_grid = ('P..', '...', '...')
         act_corner = _stay_or_step_away(corner_grid, 0, 0)
+        self.assertTrue(_blocked(corner_grid, 0, 0, act_corner))
         self.assertIn(act_corner, ('UP', 'LEFT'))
 
-        # Center cell (1, 1) has all 4 neighbors open -> returns a valid open move.
+        # Partially blocked cell (1, 1) with '#' above -> must pick UP to stay on P.
+        one_wall_grid = ('.#.', '.P.', '...')
+        self.assertEqual(_stay_or_step_away(one_wall_grid, 1, 1), 'UP')
+
+        # Center cell (1, 1) with all 4 neighbors open -> returns an unblocked move.
         open_grid = ('...', '.P.', '...')
         act_open = _stay_or_step_away(open_grid, 1, 1)
         self.assertIn(act_open, ACTIONS)
+        self.assertFalse(_blocked(open_grid, 1, 1, act_open))
+        self.assertEqual(act_open, ACTIONS[0])
 
     def test_greedy_fallback_and_horizon_clamping(self):
         grid = (

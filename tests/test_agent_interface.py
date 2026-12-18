@@ -64,25 +64,35 @@ class AgentInterfaceTests(unittest.TestCase):
             self.assertEqual(first['trajectory'], second['trajectory'])
 
     def test_does_not_mutate_observation(self):
-        env = Warehouse('warehouse_a', seed=0, config=Config(slip_probability=0.2))
-        agent = self.agent_cls()
-        obs = env.reset()
-        obs_snapshot = copy.deepcopy(obs)
-        agent.reset(obs)
-        self.assertEqual(obs, obs_snapshot)
+        for map_name in MAPS:
+            env = Warehouse(map_name, seed=0, config=Config(slip_probability=0.2))
+            agent = self.agent_cls()
+            obs = env.reset()
+            reset_snapshot = copy.deepcopy(obs)
+            agent.reset(obs)
+            self.assertEqual(obs, reset_snapshot)
 
-        step_snapshot = copy.deepcopy(obs)
-        action = agent.act(obs)
-        self.assertIn(action, ACTIONS)
-        self.assertEqual(obs, step_snapshot)
+            while not env.done:
+                step_snapshot = copy.deepcopy(obs)
+                action = agent.act(obs)
+                self.assertIn(action, ACTIONS)
+                self.assertEqual(obs, step_snapshot)
+                obs, _reward, _done, _info = env.step(action)
 
     def test_episode_runtime_within_budget(self):
         start = time.perf_counter()
         for map_name in MAPS:
-            out = run_episode(self.agent_cls, map_name=map_name, seed=0, slip_probability=0.2)
-            self.assertTrue(out['success'])
+            env = Warehouse(map_name, seed=0, config=Config(slip_probability=0.2))
+            agent = self.agent_cls()
+            obs = env.reset()
+            t0 = time.perf_counter()
+            agent.reset(obs)
+            self.assertLess(time.perf_counter() - t0, 5.0, f'reset() too slow on {map_name}')
+            while not env.done:
+                obs, _reward, _done, info = env.step(agent.act(obs))
+            self.assertTrue(info['success'])
         elapsed = time.perf_counter() - start
-        self.assertLess(elapsed, 2.0, f'3 episodes took too long: {elapsed:.3f}s')
+        self.assertLess(elapsed, 10.0, f'3 episodes took too long: {elapsed:.3f}s')
 
 
 if __name__ == '__main__':

@@ -31,19 +31,26 @@ class EvaluationRequirementsTests(unittest.TestCase):
                 self.assertIn(key, report)
 
         self.assertGreaterEqual(improved['success_rate'], baseline['success_rate'])
-        self.assertGreaterEqual(improved['mean_reward'], baseline['mean_reward'])
+        self.assertGreater(improved['mean_reward'], baseline['mean_reward'])
 
     def test_slip_probability_sensitivity_sweep(self):
+        slips = (0.0, 0.1, 0.2, 0.3, 0.5)
         reports = {
             slip: evaluate(Agent, maps=list(MAPS), seeds=range(10), slip_probability=slip)
-            for slip in (0.0, 0.2, 0.5)
+            for slip in slips
         }
         self.assertEqual(reports[0.0]['success_rate'], 1.0)
+        self.assertGreaterEqual(reports[0.2]['success_rate'], 0.90)
         for slip, report in reports.items():
             self.assertEqual(report['episodes'], 30)
-            self.assertGreaterEqual(report['success_rate'], 0.0, f'Invalid rate at slip={slip}')
-            self.assertLessEqual(report['success_rate'], 1.0, f'Invalid rate at slip={slip}')
-        self.assertGreaterEqual(reports[0.0]['mean_reward'], reports[0.5]['mean_reward'])
+            self.assertGreater(report['success_rate'], 0.0, f'Zero success rate at slip={slip}')
+
+        for s_prev, s_next in zip(slips, slips[1:]):
+            self.assertGreater(
+                reports[s_prev]['mean_reward'],
+                reports[s_next]['mean_reward'],
+                f'Expected mean_reward({s_prev}) > mean_reward({s_next})',
+            )
 
     def test_core_config_defaults_match_requirements(self):
         cfg = Config()
